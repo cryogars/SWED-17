@@ -33,18 +33,19 @@ def load_polygons():
     return polygons
 
 
-layout = dbc.Container(
-    dl.Map(
-        [
-            dl.TileLayer(
-                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            ),
-            *load_polygons(),
-        ],
-        center=[38, -107],
-        zoom=6,
-        style={"width": "100%", "height": "78vh"},
-    ),
-    fluid=True,
-)
+def layout():
+    return dbc.Container(
+        dl.Map(
+            [
+                dl.TileLayer(
+                    url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                ),
+                *load_polygons(),
+            ],
+            center=[38, -107],
+            zoom=6,
+            style={"width": "100%", "height": "78vh"},
+        ),
+        fluid=True,
+    )
