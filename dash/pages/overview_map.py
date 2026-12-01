@@ -12,6 +12,14 @@ QUERY = """
 SELECT basin_name, ST_AsGeoJSON(geometry) AS geometry_json FROM isnobal_domains;
 """
 
+STATION_QUERY = """
+SELECT
+    station_triplet, station_name, ST_Y(geometry) AS lat, ST_X(geometry) AS lon
+FROM stations_in_basin
+ORDER BY station_name;
+"""
+
+
 def load_polygons():
     with SWE_DB.query(QUERY) as results:
         rows = results.fetchall()
@@ -33,6 +41,27 @@ def load_polygons():
     return polygons
 
 
+def load_station_markers():
+    with SWE_DB.query(STATION_QUERY) as results:
+        rows = results.fetchall()
+
+    markers = []
+    for station_id, station_name, lat, lon in rows:
+        markers.append(
+            dl.CircleMarker(
+                center=[lat, lon],
+                radius=5,
+                color="#235b8e",
+                fillColor="#68a7d8",
+                fillOpacity=0.75,
+                weight=1,
+                children=[dl.Tooltip(f"{station_id}: {station_name}")],
+            )
+        )
+
+    return markers
+
+
 def layout():
     return dbc.Container(
         dl.Map(
@@ -42,6 +71,7 @@ def layout():
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 ),
                 *load_polygons(),
+                *load_station_markers(),
             ],
             center=[38, -107],
             zoom=6,
