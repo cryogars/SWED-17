@@ -1,6 +1,5 @@
+import dash_mantine_components as dmc
 from data.data_load import available_zones
-
-from dash import dcc, html
 
 
 def zone_dropdown():
@@ -15,11 +14,15 @@ def zone_dropdown():
     ]
 
     return [
-        html.P("Select zone"),
-        dcc.Dropdown(
-            id="segment-dropdown",
-            options=options,
-            clearable=True,
-            placeholder="Select a zone",
+        dmc.MantineProvider(
+            dmc.Select(
+                id="segment-dropdown",
+                label="Select zone",
+                data=options,
+                clearable=True,
+                searchable=True,
+                nothingFoundMessage="No zones found",
+                placeholder="Select a zone",
+            )
         ),
     ]

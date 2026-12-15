@@ -132,10 +132,10 @@ def layout() -> dbc.Container:
                     dbc.Col(
                         [
                             html.H3("SNOTEL Stations"),
-                            html.Div(
-                                dcc.Dropdown(
+                            dmc.MantineProvider(
+                                dmc.MultiSelect(
                                     id="snotel-station-dropdown",
-                                    options=[
+                                    data=[
                                         {
                                             "label": f"{station_names[station_id]} ({station_id})",
                                             "value": station_id,
@@ -143,11 +143,15 @@ def layout() -> dbc.Container:
                                         for station_id in station_names
                                     ],
                                     value=[],
-                                    multi=True,
                                     placeholder="Choose stations, or click markers on the map",
-                                    className="mb-3",
+                                    searchable=True,
+                                    clearable=True,
+                                    hidePickedOptions=False,
+                                    maxDropdownHeight=300,
+                                    nothingFoundMessage="No stations found",
+                                    comboboxProps={"zIndex": 1200},
+                                    mb="md",
                                 ),
-                                style={"position": "relative", "zIndex": 1100},
                             ),
                             dl.Map(
                                 [
