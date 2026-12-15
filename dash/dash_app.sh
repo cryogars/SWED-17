@@ -7,6 +7,14 @@ APP_ENTRY="app"
 ERROR_LOG="${APP_HOME}/logs/dash_error.log"
 PID_FILE="${APP_HOME}/gunicorn.pid"
 
+wait_for_exit() {
+  local pid=$1
+
+  while kill -0 "${pid}" 2>/dev/null; do
+    sleep 1
+  done
+}
+
 start() {
   micromamba run -n dash \
     gunicorn \
@@ -26,17 +34,18 @@ start() {
 stop() {
   if [ -s "${PID_FILE}" ]; then
     local pid=$(cat "${PID_FILE}")
+
     if kill -0 "$pid" 2>/dev/null; then
       kill "$pid"
-    else
-      rm -f "${PID_FILE}"
+      wait_for_exit "$pid"
     fi
+
+    rm -f "${PID_FILE}"
   fi
 }
 
 restart() {
   stop
-  sleep 2
   start
 }
 
