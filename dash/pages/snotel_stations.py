@@ -5,14 +5,14 @@ import dash_bootstrap_components as dbc
 import dash_leaflet as dl
 import dash_mantine_components as dmc
 import plotly.graph_objects as go
-from nb_paths import SWE_DB
-from snotel_api import SnotelApiError
-from snotel_charts import (
+from components.snotel_charts import (
     METRICS,
     empty_figure,
     station_figure,
     water_year_start,
 )
+from data.nb_paths import SWE_DB
+from data.snotel import SnotelApiError
 
 import dash
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html

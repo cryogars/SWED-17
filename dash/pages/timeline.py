@@ -1,12 +1,11 @@
-from typing import Optional
 
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
+from components.metrics import METRIC_OPTIONS, metric_bar_chart
+from components.timeline_plot import add_scatter_line
+from components.ui_elements import zone_dropdown
 from config import DATASETS
-from data_load import load_and_group
-from metrics import METRIC_OPTIONS, metric_bar_chart
-from timeline_plot import add_scatter_line
-from ui_elements import zone_dropdown
+from data.data_load import load_and_group
 
 import dash
 from dash import Input, Output, callback, dcc, html
@@ -111,7 +110,7 @@ def update_timeline(value):
     Input("segment-dropdown", "value"),
     Input("metric-selector", "value"),
 )
-def update_graph(segment: Optional[str], metric: str) -> go.Figure | None:
+def update_graph(segment: str | None, metric: str) -> go.Figure | None:
     """
     Update the statistics figure with the selected segment and metric.
 

@@ -1,6 +1,7 @@
-from dash import html, dcc
+from data.data_load import available_zones
 
-from data_load import available_zones
+from dash import dcc, html
+
 
 def zone_dropdown():
     zones = available_zones()

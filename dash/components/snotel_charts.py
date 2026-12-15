@@ -1,8 +1,8 @@
 from datetime import date
 
 import plotly.graph_objects as go
+from data.snotel import SNOW_DEPTH, SWE, station_series
 from plotly.colors import qualitative
-from snotel_api import SNOW_DEPTH, SWE, station_series
 
 METRICS = {
     "swe": (SWE, "SWE", "solid"),
