@@ -8,7 +8,7 @@ from config import DATASETS
 from data.data_load import load_and_group
 
 import dash
-from dash import Input, Output, callback, dcc, html
+from dash import Input, Output, callback, dcc, html, no_update
 
 dash.register_page(__name__, path="/", order=0)
 
@@ -84,7 +84,7 @@ layout = dbc.Container(
 )
 def update_timeline(value):
     if value is None:
-        return
+        return no_update
 
     figure = go.Figure(
         layout=go.Layout(
@@ -122,6 +122,7 @@ def update_graph(segment: str | None, metric: str) -> go.Figure | None:
         Plotly Figure object or None if no segment is passed in.
     """
     if segment is None:
-        return None
+        return no_update
 
     return metric_bar_chart(segment, metric)
+
