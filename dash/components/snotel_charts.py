@@ -1,12 +1,13 @@
 from datetime import date
 
 import plotly.graph_objects as go
+from data.isnobal import station_series as isnobal_station_series
 from data.snotel import SNOW_DEPTH, SWE, station_series
 from plotly.colors import qualitative
 
 METRICS = {
-    "swe": (SWE, "SWE", "solid"),
-    "depth": (SNOW_DEPTH, "Depth", "dash"),
+    "swe": (SWE, "SWE", "solid", "dot"),
+    "depth": (SNOW_DEPTH, "Depth", "dash", "dashdot"),
 }
 
 
@@ -37,7 +38,7 @@ def empty_figure(message) -> go.Figure:
 
 
 def station_figure(
-    stations, start_date, end_date, station_names, metrics
+    stations, start_date, end_date, station_names, station_locations, metrics
 ) -> go.Figure:
     if not stations:
         return empty_figure("Select one or more stations to plot.")
@@ -54,9 +55,13 @@ def station_figure(
     for station_index, station_id in enumerate(stations):
         color = qualitative.Safe[station_index % len(qualitative.Safe)]
         station_name = station_names[station_id]
+        latitude, longitude, domain = station_locations[station_id]
+        model_series = isnobal_station_series(
+            domain, latitude, longitude, start_date, end_date
+        )
 
         for metric in metrics:
-            variable, label, dash_style = METRICS[metric]
+            variable, label, snotel_dash, isnobal_dash = METRICS[metric]
             series = station_series(station_id, variable, start_date, end_date)
             if series["value"].notna().any():
                 has_data = True
@@ -67,11 +72,30 @@ def station_figure(
                     y=series["value"],
                     mode="lines",
                     connectgaps=False,
-                    name=f"{station_name} - {label}",
-                    line={"color": color, "dash": dash_style, "width": 2.5},
+                    name=f"{station_name} - {label} (SNOTEL)",
+                    line={"color": color, "dash": snotel_dash, "width": 2.5},
                     hovertemplate="%{y:.1f} in",
                 ),
             )
+
+            modeled = model_series[metric]
+            if modeled["value"].notna().any():
+                has_data = True
+                figure.add_trace(
+                    go.Scatter(
+                        x=modeled["date"],
+                        y=modeled["value"],
+                        mode="lines",
+                        connectgaps=False,
+                        name=f"{station_name} - {label} (iSnobal)",
+                        line={
+                            "color": color,
+                            "dash": isnobal_dash,
+                            "width": 2.5,
+                        },
+                        hovertemplate="%{y:.1f} in",
+                    )
+                )
 
     if not has_data:
         return empty_figure("No SNOTEL observations were returned.")

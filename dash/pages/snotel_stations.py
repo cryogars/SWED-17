@@ -31,7 +31,8 @@ SELECT
     station_name,
     ST_Y(geometry) AS lat,
     ST_X(geometry) AS lon,
-    elevation
+    elevation,
+    basin_name
 FROM stations_in_basin
 ORDER BY station_name;
 """
@@ -81,7 +82,7 @@ def load_station_markers(stations) -> list:
                 dl.Tooltip(f"{station_id}: {station_name} ({elevation} ft)")
             ],
         )
-        for station_id, station_name, lat, lon, elevation in stations
+        for station_id, station_name, lat, lon, elevation, _basin_name in stations
     ]
 
 
@@ -100,12 +101,31 @@ def layout() -> dbc.Container:
 
     station_names = {
         station_id: station_name
-        for station_id, station_name, _lat, _lon, _elevation in stations
+        for (
+            station_id,
+            station_name,
+            _lat,
+            _lon,
+            _elevation,
+            _basin_name,
+        ) in stations
+    }
+    station_locations = {
+        station_id: [lat, lon, basin_name]
+        for (
+            station_id,
+            _station_name,
+            lat,
+            lon,
+            _elevation,
+            basin_name,
+        ) in stations
     }
 
     return dbc.Container(
         [
             dcc.Store(id="snotel-station-names", data=station_names),
+            dcc.Store(id="snotel-station-locations", data=station_locations),
             dcc.Store(id="selected-snotel-stations", data=[]),
             dbc.Row(
                 [
@@ -278,9 +298,10 @@ def highlight_markers(selected_stations, marker_ids) -> tuple:
     Input("snotel-date-range", "value"),
     Input("snotel-metrics", "value"),
     State("snotel-station-names", "data"),
+    State("snotel-station-locations", "data"),
 )
 def update_snotel_figure(
-    stations, date_range, metrics, station_names
+    stations, date_range, metrics, station_names, station_locations
 ) -> go.Figure:
     start_date, end_date = date_range or [None, None]
     try:
@@ -289,6 +310,7 @@ def update_snotel_figure(
             start_date,
             end_date,
             station_names or {},
+            station_locations or {},
             metrics or [],
         )
     except SnotelApiError as error:

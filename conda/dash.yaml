@@ -16,11 +16,13 @@ dependencies:
   - hvplot
   - ibm_db
   - ibm_db_sa
+  - icechunk
   - openssl
   - pandas
   - plotly
   - psycopg
   - psycopg-pool
+  - pyproj
   - rasterio
   - scipy
   - sqlalchemy
