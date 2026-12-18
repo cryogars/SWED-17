@@ -1,6 +1,6 @@
 import dash_ag_grid as dag
 import dash_bootstrap_components as dbc
-from metrics import metric_table_data
+from components.metrics import metric_table_data
 
 import dash
 from dash import html
