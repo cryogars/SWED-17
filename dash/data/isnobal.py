@@ -7,6 +7,9 @@ from pyproj import CRS, Transformer
 
 from data.nb_paths import ISNOBAL_DATA
 
+# Hide the warning that local file storage is not safe for concurrent commits
+icechunk.set_logs_filter("icechunk_arrow_object_store=error")
+
 MM_PER_INCH = 25.4
 M_PER_INCH = 0.0254
 
