@@ -3,7 +3,7 @@ import dash_leaflet as dl
 import dash_mantine_components as dmc
 
 import dash
-from dash import Input, Output, callback, dcc, html
+from dash import Input, Output, callback, dcc, html, no_update
 
 dash.register_page(__name__, path="/isnobal", order=2, name="iSnobal")
 
@@ -135,7 +135,7 @@ layout = dbc.Container(
 )
 def update_tiles(basin, date, variable):
     if date is None:
-        return
+        return no_update
 
     min_val, max_val = COLOR_RANGE.get(variable, [0, 3])
     return EARTHMOVER_TILE.format(

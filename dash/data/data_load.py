@@ -2,9 +2,10 @@ import functools
 
 import pandas as pd
 from config import DATASETS, START_DATE
-from nb_paths import SNOW17_DB, SWE_DB
 from pandas.api.typing import DataFrameGroupBy
 from psycopg import sql
+
+from data.nb_paths import SNOW17_DB, SWE_DB
 
 ZONE_QUERY = """
 SELECT gid, fgid, segment, zone, description from cbrfc_zones_in_isnobal order by zone ASC;

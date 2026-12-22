@@ -1,11 +1,10 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 import os
 import sys
 
 import dash_bootstrap_components as dbc
-from nb_paths import HOST_IP
+from data.nb_paths import HOST_IP
 
 import dash
 from dash import Dash

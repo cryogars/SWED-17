@@ -1,10 +1,9 @@
-from typing import Optional
 
 import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
-from data_load import available_zones
-from nb_paths import SWE_DB
+from data.data_load import available_zones
+from data.nb_paths import SWE_DB
 from plotly.graph_objects import Figure
 from psycopg import sql
 
@@ -62,7 +61,7 @@ LEFT JOIN cbrfc_zones cz ON sm.cbrfc_id = cz.gid
 WHERE sm.cbrfc_id in ({});
 """
 
-def metric_bar_chart(segment: Optional[str], metric: str) -> Figure | None:
+def metric_bar_chart(segment: str | None, metric: str) -> Figure | None:
     """
     Build a grouped bar chart of metric values for zones in a segment.
 
