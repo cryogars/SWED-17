@@ -1,5 +1,8 @@
-from sqlalchemy import create_engine, text
+import ibm_db_dbi
 import pandas as pd
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.engine.default import DefaultDialect
 
 from .s17_zonal_swe import S17ZonalSWE
 
@@ -21,10 +24,26 @@ class SweDB:
         )
 
     def __init__(self, connection_info: str) -> None:
-        self.engine = create_engine(connection_info)
+        """
+        Initialize the Informix connection details.
+
+        Parameters
+        ----------
+        connection_info : str
+            SQLAlchemy-style URL containing the database connection details.
+        """
+        connection_url = make_url(connection_info)
+        self._connection_string = (
+            f"DATABASE={connection_url.database};"
+            f"HOSTNAME={connection_url.host};"
+            f"PORT={connection_url.port};"
+            f"PROTOCOL=TCPIP;"
+            f"UID={connection_url.username};"
+            f"PWD={connection_url.password};"
+        )
 
     def query(
-        self, query: str, dataframe=True, **kwargs
+        self, query: str, dataframe: bool = True, **kwargs: object
     ) -> list | pd.DataFrame:
         """
         Execute a query for initialized connection string
@@ -33,7 +52,7 @@ class SweDB:
         ----------
         query : str
             SQL query with optional parameters given via the kwargs
-        dataframe: bool
+        dataframe : bool
             Return results as pandas dataframe (Default: True)
 
         Returns
@@ -41,17 +60,23 @@ class SweDB:
         list or DataFrame
             Query result
         """
-        with self.engine.connect() as connection:
-            result = None
-            if dataframe:
-                result = pd.read_sql_query(
-                    text(query), self.engine, params=kwargs
-                )
-            else:
-                cursor = connection.execute(text(query), kwargs)
-                result = cursor.fetchall()
+        compiled_query = text(query).compile(
+            dialect=DefaultDialect(paramstyle="qmark")
+        )
+        parameters = tuple(kwargs[name] for name in compiled_query.positiontup)
 
-        return result
+        with (
+            ibm_db_dbi.connect(self._connection_string, "", "") as connection,
+            connection.cursor() as cursor,
+        ):
+            cursor.execute(compiled_query.string, parameters)
+            rows = cursor.fetchall()
+
+            if not dataframe:
+                return rows
+
+            columns = [column[0] for column in cursor.description]
+            return pd.DataFrame.from_records(rows, columns=columns)
 
     def for_zone_calibrated(
         self, segid: str, opid: str = None, from_year: int = None
