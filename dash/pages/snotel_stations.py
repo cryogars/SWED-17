@@ -94,6 +94,28 @@ def marker_path_options(selected=False) -> dict:
         "weight": MARKER_WEIGHT,
     }
 
+def date_range_water_years() -> list:
+    """
+    Return a list of water years for the date range select
+    """
+    current_year = date.today().year
+    water_years = []
+    for year in range(2021, current_year + 1):
+        start_date = date(year - 1, 10, 1).isoformat()
+        end_date = date(year, 9, 30).isoformat()
+        water_years.append(
+            {"label": f"WY {year}", "value": [start_date, end_date]}
+        )
+
+    water_years.append(
+        {
+            "label": "Current WY",
+            "value": [water_year_start().isoformat(), date.today().isoformat()],
+        }
+    )
+
+    return water_years
+
 
 def layout() -> dbc.Container:
     with SWE_DB.query(STATION_QUERY) as results:
@@ -189,10 +211,26 @@ def layout() -> dbc.Container:
                                                             water_year_start().isoformat(),
                                                             date.today().isoformat(),
                                                         ],
+                                                        presets=date_range_water_years(),
                                                         dropdownType="modal",
                                                         valueFormat="YYYY-MM-DD",
                                                         maxDate=date.today().isoformat(),
-                                                        w=300,
+                                                        minDate="2020-10-01",
+                                                        withNativeLevelSelect=True,
+                                                        fullWidth=True,
+                                                        numberOfColumns=12,
+                                                        styles={
+                                                            # Presets on the top left
+                                                            "datePickerRoot": {
+                                                                "alignItems": "flex-start",
+                                                            },
+                                                            # 4x3 calendar grid
+                                                            "levelsGroup": {
+                                                                "display": "grid",
+                                                                "gridTemplateColumns": "repeat(4, 1fr)",
+                                                                "gap": "1.5rem",
+                                                            },
+                                                        },
                                                         modalProps={
                                                             "zIndex": 1200
                                                         },
