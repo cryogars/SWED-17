@@ -38,12 +38,10 @@ def empty_figure(message) -> go.Figure:
 
 
 def station_figure(
-    stations, start_date, end_date, station_names, station_locations, metrics
+    stations, start_date, end_date, station_names, station_locations
 ) -> go.Figure:
     if not stations:
         return empty_figure("Select one or more stations to plot.")
-    if not metrics:
-        return empty_figure("Select SWE, snow depth, or both.")
     if not start_date or not end_date:
         return empty_figure("Select a start and end date.")
     if start_date > end_date:
@@ -60,7 +58,7 @@ def station_figure(
             domain, latitude, longitude, start_date, end_date
         )
 
-        for metric in metrics:
+        for metric in METRICS:
             variable, label, snotel_dash, isnobal_dash = METRICS[metric]
             series = station_series(station_id, variable, start_date, end_date)
             if series["value"].notna().any():
@@ -70,6 +68,7 @@ def station_figure(
                 go.Scatter(
                     x=series["date"],
                     y=series["value"],
+                    meta=metric,
                     mode="lines",
                     connectgaps=False,
                     name=f"{station_name} - {label} (SNOTEL)",
@@ -85,6 +84,7 @@ def station_figure(
                     go.Scatter(
                         x=modeled["date"],
                         y=modeled["value"],
+                        meta=metric,
                         mode="lines",
                         connectgaps=False,
                         name=f"{station_name} - {label} (iSnobal)",
@@ -101,20 +101,13 @@ def station_figure(
         return empty_figure("No SNOTEL observations were returned.")
 
     figure.update_layout(
-        title=(
-            "SNOTEL Snow Depth and SWE"
-            if len(metrics) == 2
-            else f"SNOTEL {METRICS[metrics[0]][1]}"
-        ),
         height=650,
         template="plotly_white",
         hovermode="x unified",
         showlegend=True,
         legend={"orientation": "h", "y": -0.15},
         xaxis={"title": "Date"},
-        yaxis={"title": "SWE / Depth (in)"}
-        if len(metrics) == 2
-        else {"title": f"{METRICS[metrics[0]][1]} (in)"},
+        yaxis={"title": "SWE / Depth (in)"},
         margin={"l": 65, "r": 25, "t": 65, "b": 110},
     )
     return figure

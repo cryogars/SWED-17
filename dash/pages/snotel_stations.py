@@ -4,7 +4,6 @@ from datetime import date
 import dash_bootstrap_components as dbc
 import dash_leaflet as dl
 import dash_mantine_components as dmc
-import plotly.graph_objects as go
 from components.snotel_charts import (
     METRICS,
     empty_figure,
@@ -15,7 +14,7 @@ from data.nb_paths import SWE_DB
 from data.snotel import SnotelApiError
 
 import dash
-from dash import ALL, Input, Output, State, callback, ctx, dcc, html
+from dash import ALL, Input, Output, Patch, State, callback, ctx, dcc, html
 
 dash.register_page(
     __name__, path="/snotel_stations", name="SNOTEL stations", order=3
@@ -48,6 +47,15 @@ MARKER_RADIUS = 5
 SELECTED_MARKER_RADIUS = 8
 MARKER_FILL_OPACITY = 0.8
 MARKER_WEIGHT = 1
+SELECT_METRICS_MESSAGE = {
+    "text": "Select SWE, snow depth, or both.",
+    "x": 0.5,
+    "y": 0.5,
+    "xref": "paper",
+    "yref": "paper",
+    "showarrow": False,
+    "font": {"size": 16},
+}
 
 def load_polygons() -> list:
     with SWE_DB.query(QUERY) as results:
@@ -338,22 +346,68 @@ def highlight_markers(selected_stations, marker_ids) -> tuple:
     Output("snotel-figure", "figure"),
     Input("selected-snotel-stations", "data"),
     Input("snotel-date-range", "value"),
-    Input("snotel-metrics", "value"),
     State("snotel-station-names", "data"),
     State("snotel-station-locations", "data"),
+    State("snotel-metrics", "value"),
 )
 def update_snotel_figure(
-    stations, date_range, metrics, station_names, station_locations
-) -> go.Figure:
+    stations, date_range, station_names, station_locations, metrics
+) -> dict:
     start_date, end_date = date_range or [None, None]
     try:
-        return station_figure(
+        figure = station_figure(
             stations or [],
             start_date,
             end_date,
             station_names or {},
             station_locations or {},
-            metrics or [],
         )
     except SnotelApiError as error:
-        return empty_figure(str(error))
+        figure = empty_figure(str(error))
+
+    base_figure = figure.to_plotly_json()
+    selected_metrics = set(metrics or [])
+    traces = base_figure.get("data", [])
+
+    if traces:
+        for trace in traces:
+            trace["visible"] = trace.get("meta") in selected_metrics
+        base_figure["layout"]["yaxis"]["title"] = {
+            "text": (
+                f"{METRICS[next(iter(selected_metrics))][1]} (in)"
+                if len(selected_metrics) == 1
+                else "SWE / Depth (in)"
+            )
+        }
+        base_figure["layout"]["annotations"] = (
+            [SELECT_METRICS_MESSAGE] if not selected_metrics else []
+        )
+    return base_figure
+
+
+@callback(
+    Output("snotel-figure", "figure", allow_duplicate=True),
+    Input("snotel-metrics", "value"),
+    State("snotel-figure", "figure"),
+    prevent_initial_call=True,
+)
+def update_snotel_metrics(metrics, figure) -> Patch:
+    patch = Patch()
+    traces = (figure or {}).get("data", [])
+    if not traces:
+        return patch
+
+    selected_metrics = set(metrics or [])
+    for index, trace in enumerate(traces):
+        patch["data"][index]["visible"] = trace.get("meta") in selected_metrics
+    patch["layout"]["yaxis"]["title"] = {
+        "text": (
+            f"{METRICS[next(iter(selected_metrics))][1]} (in)"
+            if len(selected_metrics) == 1
+            else "SWE / Depth (in)"
+        )
+    }
+    patch["layout"]["annotations"] = (
+        [SELECT_METRICS_MESSAGE] if not selected_metrics else []
+    )
+    return patch
